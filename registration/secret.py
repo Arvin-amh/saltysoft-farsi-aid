@@ -1,0 +1,5 @@
+DB_NAME = __import__("os").environ.get("DB_NAME", "farsiaid")
+DB_USER = __import__("os").environ.get("DB_USER", "postgres")
+DB_PASSWORD = __import__("os").environ.get("DB_PASSWORD", "")
+DB_HOST = __import__("os").environ.get("DB_HOST", "localhost")
+DB_PORT = __import__("os").environ.get("DB_PORT", "5432")
