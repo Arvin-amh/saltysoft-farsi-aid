@@ -7,6 +7,7 @@ DB_HOST = __import__("os").environ.get("DB_HOST", "localhost")
 DB_PORT = __import__("os").environ.get("DB_PORT", "5432")
 DB_URL = __import__("os").environ.get("DATABASE_URL", "")
 
+
 def create_db_connection(DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME):
     mydb = None
     try:
@@ -15,7 +16,7 @@ def create_db_connection(DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME):
             port=DB_PORT,
             user=DB_USER,
             password=DB_PASSWORD,
-            database=DB_NAME, 
+            database=DB_NAME,
         )
         print("Connection to MySQL DB successful")
     except Exception as e:
@@ -24,4 +25,3 @@ def create_db_connection(DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME):
         print("JUST PRINT")
     print("IAM", mydb)
     return mydb
-
