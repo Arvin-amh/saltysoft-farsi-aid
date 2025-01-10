@@ -6,7 +6,8 @@ import mysql.connector as mysql
 
 # Database connection setup (for Django, make sure to use the provided connection function)
 from database.query import get_user_id_by_username, get_posts_for_user
-
+def home(request):
+    return render (request , 'group9.html' , {'group_number': '9'})
 # Function to create a database connection
 def get_db_connection():
     DB_HOST = __import__("os").environ.get("DB_HOST", "localhost")  # Or your DB host
