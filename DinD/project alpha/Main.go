@@ -84,6 +84,14 @@ func (t *Trie) StartsWith(prefix string) []map[string]interface{} {
 	return collectWords(node, prefix)
 }
 
+const (
+	rabbitMQURL      = "amqp://guest:guest@localhost:5672/"
+	queueName        = "text_queue"
+	workerPoolSize   = 5
+	retryInterval    = 5 * time.Second // Wait 5 seconds between retries
+	maxRetryAttempts = 0               // Set to 0 for infinite retries
+)
+
 func collectWords(node *TrieNode, prefix string) []map[string]interface{} {
 	var results []map[string]interface{}
 
@@ -249,10 +257,12 @@ var (
 	resultQueue      = make(chan []TokenMeaning, 100)
 	adjustmentPeriod = 5 * time.Second
 	wg               sync.WaitGroup
+	// wg2              sync.WaitGroup
 )
 
 func sendResultsToRabbitMQ(ch *amqp.Channel, results []TokenMeaning) {
 	body, err := json.Marshal(results)
+	fmt.Printf("kire body mn: %", body)
 	if err != nil {
 		log.Printf("Failed to marshal results: %v", err)
 		return
@@ -292,10 +302,10 @@ type TokenMeaning struct {
 func processText(text string) []TokenMeaning {
 	// Tokenize the text
 	tokens := Tokenize(text)
-
+	//fmt.Print(text)
 	// Filter out Persian prepositions
 	tokens = FilterPersianPrepositions(tokens)
-
+	//fmt.Printf("Tokens: %s", tokens[0].Word)
 	// Prepare the result
 	var tokenMeanings []TokenMeaning
 	for _, token := range tokens {
@@ -305,13 +315,14 @@ func processText(text string) []TokenMeaning {
 				Token:   token.Word,
 				Meaning: meanings["meanings"],
 			})
+			fmt.Printf("kire man%s", meanings["meanings"][0])
 		}
 	}
 	return tokenMeanings
 }
 
 func worker(id int) {
-	defer wg.Done()
+	// defer wg2.Done()
 
 	for job := range jobQueue {
 		log.Printf("Worker %d processing job: %s", id, job)
@@ -347,6 +358,38 @@ func adjustWorkers() {
 		}
 	}
 }
+func waitForQueue(ch *amqp.Channel) {
+	attempts := 0
+
+	for {
+		_, err := ch.QueueDeclare(
+			queueName, // Queue name
+			true,      // Durable
+			false,     // Delete when unused
+			false,     // Exclusive
+			false,     // No-wait
+			nil,       // Arguments
+		)
+		if err == nil {
+			log.Printf("Queue '%s' is available!", queueName)
+			return
+		}
+
+		attempts++
+		log.Printf("Queue '%s' not available (attempt %d): %v", queueName, attempts, err)
+
+		// Check if max retries are defined and exceeded
+		if maxRetryAttempts > 0 && attempts >= maxRetryAttempts {
+			log.Fatalf("Failed to declare queue '%s' after %d attempts: %v", queueName, attempts, err)
+		}
+
+		time.Sleep(retryInterval)
+	}
+}
+
+type Message struct {
+	Text string `json:"text"`
+}
 
 func main() {
 	if _, err := os.Stat("trie_data.json"); err == nil {
@@ -378,7 +421,7 @@ func main() {
 	//
 	//r.Run(":8000")
 	// Setup RabbitMQ connection
-	conn, err := amqp.Dial("amqp://guest:guest@localhost:5672/")
+	conn, err := amqp.Dial("amqp://guest@localhost:5672/")
 	if err != nil {
 		log.Fatalf("Failed to connect to RabbitMQ: %v", err)
 	}
@@ -389,7 +432,7 @@ func main() {
 		log.Fatalf("Failed to open a channel: %v", err)
 	}
 	defer ch.Close()
-
+	waitForQueue(ch)
 	msgs, err := ch.Consume(
 		"text_queue", // queue name
 		"",           // consumer tag
@@ -411,22 +454,40 @@ func main() {
 	// Adjust workers dynamically based on queue load
 	go adjustWorkers()
 
-	// Collect messages and add them to the job queue
 	go func() {
-		for d := range msgs {
-			wg.Add(1)
-			jobQueue <- string(d.Body)
+		// Collect results and publish them back to RabbitMQ
+		for result := range resultQueue {
+			sendResultsToRabbitMQ(ch, result)
 		}
 	}()
 
-	// Wait for all jobs to complete
-	go func() {
-		wg.Wait()
-		close(resultQueue)
-	}()
-
-	// Collect results and publish them back to RabbitMQ
-	for result := range resultQueue {
-		sendResultsToRabbitMQ(ch, result)
+	// Collect messages and add them to the job queue
+	for d := range msgs {
+		wg.Add(1)
+		// wg2.Add(1)
+		go func() {
+			jobQueue <- string(d.Body)
+			var message map[string]interface{}
+			err := json.Unmarshal(d.Body, &message)
+			if err != nil {
+				fmt.Println("Error unmarshaling JSON:", err)
+				wg.Done()
+				return
+			}
+			if text, ok := message["text"].(string); ok {
+				jobQueue <- text
+			} else {
+				fmt.Println("Key 'text' not found or not a string")
+			}
+			wg.Done()
+		}()
 	}
+	wg.Wait()
+	close(jobQueue)
+
+	// // Wait for all jobs to complete
+	// go func() {
+	// 	wg2.Wait()
+	// 	close(resultQueue)
+	// }()
 }
