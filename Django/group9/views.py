@@ -28,21 +28,21 @@ def get_db_connection():
 def login(request):
     if request.method == 'POST':
         data = json.loads(request.body)
-        username = data.get('username')
-        password = data.get('password')
+        #username = data.get('username')
+        #password = data.get('password')
         
         # Create a DB connection
-        db_connection = get_db_connection()
+        #db_connection = get_db_connection()
         
         # Get the user ID from the database using the username
-        user_id = get_user_id_by_username(db_connection, username)
+        #user_id = get_user_id_by_username(db_connection, username)
         
-        if user_id:
+        #if user_id:
             # Here we assume that password is correctly matched
             # You can modify this part to validate the password if needed
-            return JsonResponse({"message": "Login successful", "user_id": user_id}, status=200)
-        else:
-            return JsonResponse({"message": "Invalid credentials"}, status=401)
+        #    return JsonResponse({"message": "Login successful", "user_id": user_id}, status=200)
+        #else:
+            #return JsonResponse({"message": "Invalid credentials"}, status=401)
     if request.method == 'GET':
         return JsonResponse({"message": "Login page"}, status=200)
 
@@ -51,7 +51,7 @@ def login(request):
 def submit_text(request):
     if request.method == 'POST':
         data = json.loads(request.body)
-        user_id = data.get('user_id')
+        #user_id = data.get('user_id')
         text = data.get('text')
 
         # db_connection = get_db_connection()
