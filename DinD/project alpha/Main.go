@@ -349,6 +349,7 @@ func adjustWorkers() {
 }
 
 func main() {
+	//fmt.Println("Starting the Gin Dictionary (No DB)")
 	if _, err := os.Stat("trie_data.json"); err == nil {
 		data, readErr := os.ReadFile("trie_data.json")
 		if readErr != nil {
@@ -369,7 +370,6 @@ func main() {
 			_ = os.WriteFile("trie_data.json", data, 0644)
 		}
 	}
-
 	//r := gin.Default()
 	//r.GET("/", readRootHandler)
 	//r.GET("/search/:word", searchWordHandler)
@@ -418,7 +418,6 @@ func main() {
 			jobQueue <- string(d.Body)
 		}
 	}()
-
 	// Wait for all jobs to complete
 	go func() {
 		wg.Wait()

@@ -42,7 +42,9 @@ def login(request):
             # You can modify this part to validate the password if needed
             return JsonResponse({"message": "Login successful", "user_id": user_id}, status=200)
         else:
-            return JsonResponse({"message": "Invalid credentialss"}, status=401)
+            return JsonResponse({"message": "Invalid credentials"}, status=401)
+    if request.method == 'GET':
+        return JsonResponse({"message": "Login page"}, status=200)
 
 # Submit text view to handle user text submissions
 @csrf_exempt
@@ -52,20 +54,21 @@ def submit_text(request):
         user_id = data.get('user_id')
         text = data.get('text')
 
-        db_connection = get_db_connection()
+        # db_connection = get_db_connection()
         
         # Get posts for user (could also use the search function if needed)
-        posts = get_posts_for_user(db_connection, user_id)
+        # posts = get_posts_for_user(db_connection, user_id)
         
         # Send the post text to the Go server via RabbitMQ
         rabbitmq_client = RabbitMQClient()
         def on_response(response):
             global response_data
             response_data = response
+            print(response_data)
 
         # Send text and posts to RabbitMQ for processing
-        rabbitmq_client.send_message(json.dumps({"text": text, "posts": posts, "user_id": user_id}), on_response)
-
+        #rabbitmq_client.send_message(json.dumps({"text": text, "posts": posts, "user_id": user_id}), on_response)
+        rabbitmq_client.send_message(json.dumps({"text": text}, ensure_ascii=False), on_response)
         # Return an initial response while processing happens in the background
         return JsonResponse({"message": "Text submitted successfully, processing in background"}, status=202)
 
