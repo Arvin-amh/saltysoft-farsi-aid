@@ -42,7 +42,7 @@ def login(request):
             # You can modify this part to validate the password if needed
             return JsonResponse({"message": "Login successful", "user_id": user_id}, status=200)
         else:
-            return JsonResponse({"message": "Invalid credentials"}, status=401)
+            return JsonResponse({"message": "Invalid credentialss"}, status=401)
 
 # Submit text view to handle user text submissions
 @csrf_exempt
