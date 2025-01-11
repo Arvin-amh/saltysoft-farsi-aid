@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 var splitters = map[rune]struct{}{
 	' ': {}, '\u200c': {}, '\u2009': {}, '\n': {}, '\t': {}, '.': {}, ',': {}, ';': {}, '?': {}, '!': {}, '،': {},
 	'؛': {}, '؟': {}, '(': {}, ')': {}, '0': {}, '1': {}, '2': {}, '3': {}, '4': {}, '5': {}, '6': {}, '7': {},
@@ -9,7 +11,7 @@ var splitters = map[rune]struct{}{
 
 // List of Persian prepositions to filter out.
 // You can expand this set with additional common prepositions.
-var persianPrepositions = map[string]struct{}{
+var unnecessary = map[string]struct{}{
 	"از":     {},
 	"به":     {},
 	"در":     {},
@@ -33,9 +35,6 @@ type Token struct {
 	End   int
 	Word  string
 }
-
-// PositionalTokenizer tokenizes text into positions and words.
-type PositionalTokenizer struct{}
 
 // Tokenize splits text into tokens, ignoring defined splitters.
 func Tokenize(text string) []Token {
@@ -65,11 +64,11 @@ func Tokenize(text string) []Token {
 	return result
 }
 
-// FilterPersianPrepositions removes tokens that match known Persian prepositions.
-func FilterPersianPrepositions(tokens []Token) []Token {
+// Filterunnecessary removes tokens that match known Persian prepositions.
+func FilterUnnecessary(tokens []Token) []Token {
 	var filtered []Token
 	for _, token := range tokens {
-		if _, isPreposition := persianPrepositions[token.Word]; !isPreposition {
+		if _, isUnnecessary := unnecessary[token.Word]; !isUnnecessary {
 			filtered = append(filtered, token)
 		}
 	}
@@ -81,7 +80,7 @@ func processText(text string) []TokenMeaning {
 	tokens := Tokenize(text)
 	//fmt.Print(text)
 	// Filter out Persian prepositions
-	tokens = FilterPersianPrepositions(tokens)
+	tokens = FilterUnnecessary(tokens)
 	//fmt.Printf("Tokens: %s", tokens[0].Word)
 	// Prepare the result
 	var tokenMeanings []TokenMeaning
@@ -97,18 +96,17 @@ func processText(text string) []TokenMeaning {
 	return tokenMeanings
 }
 
-//func main() {
-//	tokenizer := &PositionalTokenizer{}
-//	text := "این متن از چند کلمه تشکیل شده است. به همین سادگی."
-//	tokens := tokenizer.Tokenize(text)
-//	fmt.Println("All Tokens:")
-//	for _, t := range tokens {
-//		fmt.Printf("%+v\n", t)
-//	}
-//
-//	filteredTokens := FilterPersianPrepositions(tokens)
-//	fmt.Println("\nFiltered Tokens (prepositions removed):")
-//	for _, t := range filteredTokens {
-//		fmt.Printf("%+v\n", t)
-//	}
-//}
+func main() {
+	text := "سلام از ما است"
+	tokens := Tokenize(text)
+	fmt.Println("All Tokens:")
+	for _, t := range tokens {
+		fmt.Printf("%+v\n", t)
+	}
+
+	filteredTokens := FilterUnnecessary(tokens)
+	fmt.Println("\nFiltered Tokens (prepositions removed):")
+	for _, t := range filteredTokens {
+		fmt.Printf("%+v\n", t)
+	}
+}
