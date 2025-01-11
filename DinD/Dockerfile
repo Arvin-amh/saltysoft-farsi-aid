@@ -2,14 +2,15 @@
 # Stage 1: Build the Go application
 FROM golang:1.23 as builder
 
+ENV GOPROXY=direct
 
 # Set build arguments
-ARG http_proxy=http://127.0.0.1:2081
-ARG https_proxy=http://127.0.0.1:2081
+#ARG http_proxy=http://127.0.0.1:2081
+#ARG https_proxy=http://127.0.0.1:2081
 
 # Set environment variables for the build
-ENV http_proxy=${http_proxy}
-ENV https_proxy=${https_proxy}
+#ENV http_proxy=${http_proxy}
+#ENV https_proxy=${https_proxy}
 
 # Set the working directory inside the container
 WORKDIR /app

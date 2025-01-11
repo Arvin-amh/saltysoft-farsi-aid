@@ -85,7 +85,7 @@ func (t *Trie) StartsWith(prefix string) []map[string]interface{} {
 }
 
 const (
-	rabbitMQURL      = "amqp://guest:guest@localhost:5672/"
+	rabbitMQURL      = "amqp://guest:guest@rabbitmq:5672/"
 	queueName        = "text_queue"
 	workerPoolSize   = 5
 	retryInterval    = 5 * time.Second // Wait 5 seconds between retries
@@ -317,6 +317,7 @@ func processText(text string) []TokenMeaning {
 			})
 			fmt.Printf("kire man%s", meanings["meanings"][0])
 		}
+		fmt.Printf("KIRRRRRRRRRRRRRRRR %s\n", token.Word)
 	}
 	return tokenMeanings
 }
@@ -362,7 +363,7 @@ func waitForQueue(ch *amqp.Channel) {
 	attempts := 0
 
 	for {
-		_, err := ch.QueueDeclare(
+		_, err := ch.QueueDeclarePassive(
 			queueName, // Queue name
 			true,      // Durable
 			false,     // Delete when unused
@@ -395,6 +396,7 @@ func main() {
 	if _, err := os.Stat("trie_data.json"); err == nil {
 		data, readErr := os.ReadFile("trie_data.json")
 		if readErr != nil {
+			fmt.Println("KIRAAMMMMMMMM TO TRIE\n")
 			panic("Failed to read trie_data.json: " + readErr.Error())
 		}
 		trie, deserErr := DeserializeTrie(data)
@@ -405,6 +407,7 @@ func main() {
 	} else {
 		csvErr := loadDataFromCSV("words.csv", globalTrie)
 		if csvErr != nil && !errors.Is(csvErr, os.ErrNotExist) {
+			fmt.Println("KIRAAMMMMMMMM TO CSV\n")
 			fmt.Println("Warning: Failed to load CSV (words.csv) -", csvErr)
 		}
 		data, serErr := globalTrie.Serialize()
@@ -421,7 +424,7 @@ func main() {
 	//
 	//r.Run(":8000")
 	// Setup RabbitMQ connection
-	conn, err := amqp.Dial("amqp://guest@localhost:5672/")
+	conn, err := amqp.Dial("amqp://guest@rabbitmq:5672/")
 	if err != nil {
 		log.Fatalf("Failed to connect to RabbitMQ: %v", err)
 	}
@@ -432,7 +435,7 @@ func main() {
 		log.Fatalf("Failed to open a channel: %v", err)
 	}
 	defer ch.Close()
-	waitForQueue(ch)
+	// waitForQueue(ch)
 	msgs, err := ch.Consume(
 		"text_queue", // queue name
 		"",           // consumer tag
@@ -457,6 +460,7 @@ func main() {
 	go func() {
 		// Collect results and publish them back to RabbitMQ
 		for result := range resultQueue {
+			fmt.Printf("KOOOOOOOOOOOOON %s\n", result)
 			sendResultsToRabbitMQ(ch, result)
 		}
 	}()
@@ -466,7 +470,6 @@ func main() {
 		wg.Add(1)
 		// wg2.Add(1)
 		go func() {
-			jobQueue <- string(d.Body)
 			var message map[string]interface{}
 			err := json.Unmarshal(d.Body, &message)
 			if err != nil {
@@ -475,6 +478,7 @@ func main() {
 				return
 			}
 			if text, ok := message["text"].(string); ok {
+				fmt.Printf("KOSSSSSSSSSSSSSSSS %s\n", text)
 				jobQueue <- text
 			} else {
 				fmt.Println("Key 'text' not found or not a string")
