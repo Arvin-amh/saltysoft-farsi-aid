@@ -92,7 +92,6 @@ func runServer(conn *amqp.Connection) {
 				return
 			}
 			if text, ok := message["text"].(string); ok {
-				fmt.Printf("KOSSSSSSSSSSSSSSSS %s\n", text)
 				jobQueue <- text
 			} else {
 				fmt.Println("Key 'text' not found or not a string")
