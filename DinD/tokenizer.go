@@ -76,6 +76,27 @@ func FilterPersianPrepositions(tokens []Token) []Token {
 	return filtered
 }
 
+func processText(text string) []TokenMeaning {
+	// Tokenize the text
+	tokens := Tokenize(text)
+	//fmt.Print(text)
+	// Filter out Persian prepositions
+	tokens = FilterPersianPrepositions(tokens)
+	//fmt.Printf("Tokens: %s", tokens[0].Word)
+	// Prepare the result
+	var tokenMeanings []TokenMeaning
+	for _, token := range tokens {
+		// Use the token.Word field for Trie search
+		if meanings, found := globalTrie.Search(token.Word); found {
+			tokenMeanings = append(tokenMeanings, TokenMeaning{
+				Token:   token.Word,
+				Meaning: meanings["meanings"],
+			})
+		}
+	}
+	return tokenMeanings
+}
+
 //func main() {
 //	tokenizer := &PositionalTokenizer{}
 //	text := "این متن از چند کلمه تشکیل شده است. به همین سادگی."
