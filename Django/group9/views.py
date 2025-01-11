@@ -6,7 +6,10 @@ import mysql.connector as mysql
  
 # Database connection setup (for Django, make sure to use the provided connection function) 
 from database.query import get_user_id_by_username, get_posts_for_user 
- 
+
+
+rabbitmq_client = RabbitMQClient()
+
 # Function to create a database connection 
 def get_db_connection(): 
     DB_HOST = __import__("os").environ.get("DB_HOST", "localhost")  # Or your DB host 
@@ -59,8 +62,8 @@ def submit_text(request):
         # Get posts for user (could also use the search function if needed) 
         # posts = get_posts_for_user(db_connection, user_id) 
          
-        # Send the post text to the Go server via RabbitMQ 
-        rabbitmq_client = RabbitMQClient() 
+        # Send the post text to the Go server via RabbitMQ  
+
         def on_response(response): 
             global response_data 
             response_data = response 

@@ -315,9 +315,7 @@ func processText(text string) []TokenMeaning {
 				Token:   token.Word,
 				Meaning: meanings["meanings"],
 			})
-			fmt.Printf("kire man%s", meanings["meanings"][0])
 		}
-		fmt.Printf("KIRRRRRRRRRRRRRRRR %s\n", token.Word)
 	}
 	return tokenMeanings
 }
@@ -396,7 +394,6 @@ func main() {
 	if _, err := os.Stat("trie_data.json"); err == nil {
 		data, readErr := os.ReadFile("trie_data.json")
 		if readErr != nil {
-			fmt.Println("KIRAAMMMMMMMM TO TRIE\n")
 			panic("Failed to read trie_data.json: " + readErr.Error())
 		}
 		trie, deserErr := DeserializeTrie(data)
@@ -407,7 +404,6 @@ func main() {
 	} else {
 		csvErr := loadDataFromCSV("words.csv", globalTrie)
 		if csvErr != nil && !errors.Is(csvErr, os.ErrNotExist) {
-			fmt.Println("KIRAAMMMMMMMM TO CSV\n")
 			fmt.Println("Warning: Failed to load CSV (words.csv) -", csvErr)
 		}
 		data, serErr := globalTrie.Serialize()
@@ -460,7 +456,6 @@ func main() {
 	go func() {
 		// Collect results and publish them back to RabbitMQ
 		for result := range resultQueue {
-			fmt.Printf("KOOOOOOOOOOOOON %s\n", result)
 			sendResultsToRabbitMQ(ch, result)
 		}
 	}()

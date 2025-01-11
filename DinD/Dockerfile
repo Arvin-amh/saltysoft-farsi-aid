@@ -37,6 +37,10 @@ WORKDIR /root/
 # Copy the binary from the builder stage
 COPY --from=builder /app/main .
 
+# Copy additional files to the container
+COPY --from=builder /app/trie_data.json .
+COPY --from=builder /app/words.csv .
+
 # Expose the port the application runs on
 EXPOSE 8000
 
