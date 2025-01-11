@@ -48,7 +48,7 @@ class RabbitMQClient:
                     print(response)
 
                     # Check if the correlation ID matches the current request
-                    if response.get("correlation_id") == correlation_id:
+                    if response[0].get("correlation_id") == correlation_id:
                         callback(response.get("results"))
                         break
                 except Exception as e:
