@@ -3,14 +3,15 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/streadway/amqp"
 	"log"
 	"time"
+
+	"github.com/streadway/amqp"
 )
 
 func sendResultsToRabbitMQ(ch *amqp.Channel, results []TokenMeaning) {
 	body, err := json.Marshal(results)
-	fmt.Printf("kire body mn: %", body)
+	fmt.Printf("kire body mn: %s", body)
 	if err != nil {
 		log.Printf("Failed to marshal results: %v", err)
 		return
