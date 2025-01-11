@@ -2,7 +2,8 @@
 # Stage 1: Build the Go application
 FROM golang:1.23 as builder
 
-ENV GOPROXY=direct
+ENV GOPROXY=https://goproxy.cn
+
 
 # Set build arguments
 #ARG http_proxy=http://127.0.0.1:2081
