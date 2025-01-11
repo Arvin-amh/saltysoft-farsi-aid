@@ -19,7 +19,7 @@
       <excludeFolder url="file://$MODULE_DIR$/.venv2" />
       <excludeFolder url="file://$MODULE_DIR$/syn" />
     </content>
-    <orderEntry type="jdk" jdkName="Python 3.12 (KIR6) (2)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="Python 3.12 virtualenv at ~/kir3/project beta/Django/.venv2" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
   <component name="TemplatesService">
