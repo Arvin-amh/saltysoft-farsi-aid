@@ -1,6 +1,5 @@
 package main
 
-import "fmt"
 
 var splitters = map[rune]struct{}{
 	' ': {}, '\u200c': {}, '\u2009': {}, '\n': {}, '\t': {}, '.': {}, ',': {}, ';': {}, '?': {}, '!': {}, '،': {},
@@ -73,40 +72,4 @@ func FilterUnnecessary(tokens []Token) []Token {
 		}
 	}
 	return filtered
-}
-
-func processText(text string) []TokenMeaning {
-	// Tokenize the text
-	tokens := Tokenize(text)
-	//fmt.Print(text)
-	// Filter out Persian prepositions
-	tokens = FilterUnnecessary(tokens)
-	//fmt.Printf("Tokens: %s", tokens[0].Word)
-	// Prepare the result
-	var tokenMeanings []TokenMeaning
-	for _, token := range tokens {
-		// Use the token.Word field for Trie search
-		if meanings, found := globalTrie.Search(token.Word); found {
-			tokenMeanings = append(tokenMeanings, TokenMeaning{
-				Token:   token.Word,
-				Meaning: meanings["meanings"],
-			})
-		}
-	}
-	return tokenMeanings
-}
-
-func main() {
-	text := "سلام از ما است"
-	tokens := Tokenize(text)
-	fmt.Println("All Tokens:")
-	for _, t := range tokens {
-		fmt.Printf("%+v\n", t)
-	}
-
-	filteredTokens := FilterUnnecessary(tokens)
-	fmt.Println("\nFiltered Tokens (prepositions removed):")
-	for _, t := range filteredTokens {
-		fmt.Printf("%+v\n", t)
-	}
 }

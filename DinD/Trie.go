@@ -46,30 +46,17 @@ func (t *Trie) Insert(word string, metadata map[string][]string) {
 
 func (t *Trie) Search(word string) (map[string][]string, bool) {
 	node := t.Root
-	var isInTrie bool = true
 	for _, char := range word {
-		if node.Children[char] == nil {
-			isInTrie = false
-			break
-		}
-		node = node.Children[char]
+	  if node.Children[char] == nil {
+		return  nil,false
+	  }
+	  node = node.Children[char]
 	}
 	if node.IsEndOfWord {
-		return node.Metadata, true
+	  return node.Metadata, true
 	}
-	if isInTrie == false {
-		str, tranlated := finglishTranslator(word)
-		if tranlated == false {
-			return nil, false
-		}
-		return map[string][]string{
-			"meanings": {str},
-			"antonyms": {},
-		}, true
-	} else {
-		return nil, false
-	}
-}
+	return nil, false
+  }
 
 func (t *Trie) StartsWith(prefix string) []map[string]interface{} {
 	node := t.Root

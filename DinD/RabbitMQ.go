@@ -60,3 +60,10 @@ func waitForQueue(ch *amqp.Channel) {
 		time.Sleep(retryInterval)
 	}
 }
+func rabbitMQConnenction() *amqp.Connection {
+	conn, err := amqp.Dial("amqp://guest@rabbitmq:5672/")
+	if err != nil {
+	  log.Fatalf("Failed to connect to RabbitMQ: %v", err)
+	}
+	return conn
+  }
