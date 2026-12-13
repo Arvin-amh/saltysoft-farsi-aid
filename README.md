@@ -18,6 +18,6 @@ FarsiAid is a team project for Persian text processing. The application integrat
 
 ## Local development
 
-Use Docker Compose for the service stack or the versions specified by the Go and Python dependency files for independent work. Create a test database and supply database and Django settings through your local environment. The Compose services are RabbitMQ, Django, and the Go worker. Check the Compose build paths and the Django setup notes before a first run.
+Use Docker Compose for the service stack or the versions specified by the Go and Python dependency files for independent work. Create a test database and supply `DATABASE_URL` and the Django settings through your local environment. The Compose services are RabbitMQ, Django, and the Go worker. Check the Compose build paths and the Django setup notes before a first run.
 
 Run Go tests with `go test ./...` from `team-service/DinD/` after installing the module’s dependencies. With the development broker and database configured, verify that a sample Persian or Finglish query reaches the worker and returns a ranked response through Django.
