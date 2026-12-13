@@ -1,17 +1,20 @@
 # SaltySoft FarsiAid
 
-FarsiAid is a team project for Software Engineering I. The application integrates Persian language tooling into a Django site. The archived work includes the team’s Go service for token handling, Finglish input, trie lookup, and frequency-based ordering, plus the RabbitMQ integration with Django.
+FarsiAid is a team project for Persian text processing. The application integrates Persian language tooling into a Django site. The archived work includes the team’s Go service for token handling, Finglish input, trie lookup, and frequency-based ordering, plus the RabbitMQ integration with Django.
 
-- **University** · Amirkabir University of Technology
-- **Course** · Software Engineering I, Fall 2024
 - **Implementation** · Django, Go, and RabbitMQ
-- **Final implementation deadline** · 2025-01-14 23:59 Tehran time
+
+## What it does
+
+- Routes Persian language requests from Django to a Go worker through RabbitMQ and returns ranked results.
+- Loads dictionary and frequency data into trie-based lookup structures, with token processing and Finglish support.
+- Includes the team’s integrated Django routes, templates, database components, Go tests, and a containerized service layout.
 
 ## Layout
 
-- `course-integration/` is the integrated Django application from the course repository. The team’s integration appears in `course-integration/src/group9/`.
+- `course-integration/` is the integrated Django application from the shared integration repository. The team’s integration appears in `course-integration/src/group9/`.
 - `team-service/` holds the team’s Compose file and its Django and Go services. Open `team-service/DinD/` for the trie, request handling, worker, and Go tests.
-- For development history and attribution, see the [course integration repository](https://github.com/MajidNami/Software-Engineering-1403-01_G2) and the [team service repository](https://github.com/moeinEN/KirForDuck).
+- For development history and attribution, see the [integration repository](https://github.com/MajidNami/Software-Engineering-1403-01_G2) and the [team service repository](https://github.com/moeinEN/KirForDuck).
 
 ## Local development
 
